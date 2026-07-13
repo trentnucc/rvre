@@ -13,6 +13,7 @@ page — hit **Install**. Done.
 
 | Script | What it does | Install |
 | ------ | ------------ | ------- |
+| MIA2 PPA Export + Slack | Exports MIA2 PPA tables and posts hourly SC/MHE/recap summaries to Slack | [install](https://raw.githubusercontent.com/trentnucc/rvre/main/scripts/mia2-ppa.user.js) |
 | Box Mix Selector | Worked example / template (shows a version badge) | [install](https://raw.githubusercontent.com/trentnucc/rvre/main/scripts/boxmix.user.js) |
 
 > Install links resolve against the **`main`** branch, so they go live once a
@@ -76,11 +77,29 @@ classic footgun is copying a script and leaving the old update URL, which makes
 one script silently overwrite the other. CI runs this on every push and PR
 (`.github/workflows/validate.yml`).
 
+## Secrets (webhooks, tokens, API keys)
+
+**This repo is public, so no secret may ever be committed into a script.** A Slack
+webhook, API key, or token hardcoded in a `.user.js` here is exposed to the whole
+internet the moment it's pushed — GitHub's code search and credential scrapers pick
+them up within minutes.
+
+The pattern instead: keep secrets in **Tampermonkey's per-machine storage** (`GM_setValue`/
+`GM_getValue`) and let each install enter them once through the script's own settings
+panel. `scripts/mia2-ppa.user.js` does this — its Slack webhooks live behind the
+`⚙ Webhooks` button, not in the code. Copy that approach for any new script that needs
+a secret.
+
+If a secret ever does land in a commit, treat it as compromised: **rotate it at the
+source** (regenerate the Slack webhook / token) — deleting the line isn't enough, git
+history keeps it.
+
 ## Layout
 
 ```
 rvre/
 ├── scripts/              # the userscripts — one <slug>.user.js each
+│   ├── mia2-ppa.user.js
 │   └── boxmix.user.js
 ├── tools/
 │   ├── config.sh         # REPO + BRANCH (the single source of truth for URLs)
